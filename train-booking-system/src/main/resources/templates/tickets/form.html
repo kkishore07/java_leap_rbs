@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${ticket == null} ? 'Book New Ticket - RailBook' : 'Edit Booking - RailBook'">Ticket Form</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-train"></i>
+                <h1>RailBook</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/trains"><i class="fas fa-train"></i> Trains</a></li>
+                <li><a href="/tickets"><i class="fas fa-ticket-alt"></i> Tickets</a></li>
+                <li><a href="/users"><i class="fas fa-users"></i> Users</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 th:if="${ticket == null}"><i class="fas fa-ticket-alt"></i> Book New Ticket</h1>
+            <h1 th:if="${ticket != null}"><i class="fas fa-edit"></i> Edit Booking</h1>
+            <a href="/tickets" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Back to Bookings
+            </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+            <form th:action="${ticket == null} ? @{/tickets} : @{/tickets/update/{id}(id=${ticket.id})}" method="post">
+                
+                <div style="background: var(--light-bg); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                    <h3 style="color: var(--secondary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-info-circle"></i> Booking Information
+                    </h3>
+                    <p style="color: var(--light-text); margin: 0;">
+                        Please select the passenger and train for your booking. The final fare will be calculated automatically based on the train's pricing and any applicable discounts.
+                    </p>
+                </div>
+
+                <div class="search-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Select Passenger *</label>
+                        <select name="userId" class="form-control" required>
+                            <option value="">-- Choose Passenger --</option>
+                            <option th:each="user : ${users}" 
+                                    th:value="${user.id}" 
+                                    th:text="${user.name + ' (' + user.email + ')'}"
+                                    th:selected="${ticket != null and ticket.user != null and ticket.user.id == user.id}">
+                            </option>
+                        </select>
+                        <small style="color: var(--light-text); margin-top: 4px; display: block;">
+                            Don't see your name? <a href="/users/new" style="color: var(--primary-color);">Register here</a>
+                        </small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-train"></i> Select Train *</label>
+                        <select name="trainId" class="form-control" required id="trainSelect">
+                            <option value="">-- Choose Train --</option>
+                            <option th:each="train : ${trains}" 
+                                    th:value="${train.id}"
+                                    th:data-price="${train.basePrice}"
+                                    th:data-discount="${train.discountPercentage}"
+                                    th:data-source="${train.source}"
+                                    th:data-destination="${train.destination}"
+                                    th:text="${train.name + ' (' + train.source + ' → ' + train.destination + ')'}"
+                                    th:selected="${ticket != null and ticket.train != null and ticket.train.id == train.id}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Selected Train Details -->
+                <div id="trainDetails" style="display: none; margin-top: 2rem; padding: 1.5rem; background: var(--light-bg); border-radius: 8px;">
+                    <h3 style="color: var(--secondary-color); margin-bottom: 1rem;">Journey Details</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div>
+                            <div style="color: var(--light-text); font-size: 0.9rem; margin-bottom: 4px;">From</div>
+                            <div style="font-weight: 600; color: var(--dark-text);" id="sourceStation">-</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--light-text); font-size: 0.9rem; margin-bottom: 4px;">To</div>
+                            <div style="font-weight: 600; color: var(--dark-text);" id="destStation">-</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--light-text); font-size: 0.9rem; margin-bottom: 4px;">Base Fare</div>
+                            <div style="font-weight: 600; color: var(--dark-text);" id="baseFare">-</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--light-text); font-size: 0.9rem; margin-bottom: 4px;">Discount</div>
+                            <div style="font-weight: 600; color: var(--warning-color);" id="discount">-</div>
+                        </div>
+                        <div>
+                            <div style="color: var(--light-text); font-size: 0.9rem; margin-bottom: 4px;">Final Fare</div>
+                            <div style="font-weight: 700; color: var(--success-color); font-size: 1.5rem;" id="finalFare">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 2rem; justify-content: flex-end;">
+                    <a href="/tickets" class="btn btn-outline">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Confirm Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Show train details when train is selected
+        document.getElementById('trainSelect').addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            const detailsDiv = document.getElementById('trainDetails');
+            
+            if (this.value) {
+                const basePrice = parseFloat(selected.dataset.price);
+                const discount = parseFloat(selected.dataset.discount);
+                const source = selected.dataset.source;
+                const destination = selected.dataset.destination;
+                const finalPrice = basePrice - (basePrice * discount / 100);
+                
+                document.getElementById('sourceStation').textContent = source;
+                document.getElementById('destStation').textContent = destination;
+                document.getElementById('baseFare').textContent = '₹' + basePrice.toFixed(2);
+                document.getElementById('discount').textContent = discount + '% OFF';
+                document.getElementById('finalFare').textContent = '₹' + finalPrice.toFixed(2);
+                
+                detailsDiv.style.display = 'block';
+            } else {
+                detailsDiv.style.display = 'none';
+            }
+        });
+        
+        // Trigger change event if train is already selected (for edit mode)
+        if (document.getElementById('trainSelect').value) {
+            document.getElementById('trainSelect').dispatchEvent(new Event('change'));
+        }
+    </script>
+</body>
+</html>

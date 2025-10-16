@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Trains - RailBook</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-train"></i>
+                <h1>RailBook</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="/trains"><i class="fas fa-train"></i> Trains</a></li>
+                <li><a href="/tickets"><i class="fas fa-ticket-alt"></i> Tickets</a></li>
+                <li><a href="/users"><i class="fas fa-users"></i> Users</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-train"></i> Available Trains</h1>
+            <a href="/trains/new" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Train
+            </a>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-form">
+                <div class="form-group">
+                    <label><i class="fas fa-search"></i> Search Trains</label>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search by name, source, or destination...">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> From</label>
+                    <input type="text" id="source" class="form-control" placeholder="Enter source station" onchange="filterTrains()">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> To</label>
+                    <input type="text" id="destination" class="form-control" placeholder="Enter destination station" onchange="filterTrains()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Trains List -->
+        <div th:if="${trains != null and !trains.isEmpty()}">
+            <div th:each="train : ${trains}" class="train-card">
+                <div class="train-header">
+                    <span class="train-name" th:text="${train.name}">Train Name</span>
+                    <span class="badge badge-info">Available</span>
+                </div>
+                
+                <div class="train-route">
+                    <div class="station">
+                        <div class="station-name" th:text="${train.source}">Source</div>
+                        <div class="station-time">Departure Station</div>
+                    </div>
+                    <div class="route-line"></div>
+                    <div class="station" style="text-align: right;">
+                        <div class="station-name" th:text="${train.destination}">Destination</div>
+                        <div class="station-time">Arrival Station</div>
+                    </div>
+                </div>
+                
+                <div class="train-details">
+                    <div class="price-section">
+                        <div>
+                            <div class="original-price" th:if="${train.discountPercentage > 0}" 
+                                 th:text="'₹' + ${train.basePrice}">₹1000</div>
+                            <div class="final-price" 
+                                 th:text="'₹' + ${#numbers.formatDecimal(train.basePrice - (train.basePrice * train.discountPercentage / 100), 1, 2)}">
+                                ₹900
+                            </div>
+                        </div>
+                        <div class="discount-badge" th:if="${train.discountPercentage > 0}" 
+                             th:text="${train.discountPercentage + '% OFF'}">
+                            10% OFF
+                        </div>
+                    </div>
+                    
+                    <div class="actions">
+                        <a th:href="@{/tickets/new}" class="btn btn-success">
+                            <i class="fas fa-ticket-alt"></i> Book Now
+                        </a>
+                        <a th:href="@{/trains/edit/{id}(id=${train.id})}" class="action-btn action-btn-edit">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a th:href="@{/trains/delete/{id}(id=${train.id})}" class="action-btn action-btn-delete">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${trains == null or trains.isEmpty()}" class="card">
+            <div class="empty-state">
+                <i class="fas fa-train"></i>
+                <h3>No Trains Available</h3>
+                <p>There are currently no trains in the system. Add a new train to get started.</p>
+                <a href="/trains/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add First Train
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
